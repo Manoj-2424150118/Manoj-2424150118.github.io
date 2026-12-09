@@ -8,10 +8,12 @@
       var open=links.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open?'true':'false');
     });
-    links.addEventListener('click',function(e){ if(e.target.tagName==='A'){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }});
+    links.addEventListener('click',function(e){ var a=e.target.closest?e.target.closest('a'):null; if(a){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); var id=a.getAttribute('href'); if(id&&id.charAt(0)==='#'){ var tg=document.querySelector(id); if(tg){ if(!tg.hasAttribute('tabindex')) tg.setAttribute('tabindex','-1'); tg.focus({preventScroll:true}); } } }});
     document.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&links.classList.contains('open')){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); toggle.focus(); }
     });
+    var navEl=toggle.closest('nav');
+    if(navEl){ navEl.addEventListener('focusout',function(e){ if(links.classList.contains('open')&&e.relatedTarget&&!navEl.contains(e.relatedTarget)){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); } }); }
   }
 
   /* Footer year */
@@ -22,7 +24,7 @@
   if(copyBtn){
     copyBtn.addEventListener('click',function(){
       var email='sharmamanojkumar697@gmail.com';
-      function show(msg){ if(toast){ toast.textContent=msg; toast.classList.add('show'); setTimeout(function(){toast.classList.remove('show')},2200);} }
+      var toastTimer=null; function show(msg){ if(toast){ toast.textContent=msg; toast.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){toast.classList.remove('show')},4000);} }
       if(navigator.clipboard&&navigator.clipboard.writeText){
         navigator.clipboard.writeText(email).then(function(){show('Email copied: '+email)},function(){show(email)});
       } else { show(email); }
@@ -34,10 +36,9 @@
   var bar=document.getElementById('scrollProgress');
   var toTop=document.getElementById('toTop');
   var ticking=false;
-  function onScroll(){
+  var scrollDenom=0; function measureScroll(){ var h=document.documentElement.scrollHeight-window.innerHeight; scrollDenom=h>0?h:0; } measureScroll(); window.addEventListener('resize',measureScroll); function onScroll(){
     var st=window.scrollY||document.documentElement.scrollTop;
-    var h=document.documentElement.scrollHeight-window.innerHeight;
-    if(bar){ bar.style.transform='scaleX('+(h>0?(st/h):0)+')'; }
+    if(bar){ bar.style.transform='scaleX('+(scrollDenom>0?(st/scrollDenom):0)+')'; }
     if(nav){ nav.classList.toggle('scrolled', st>8); }
     if(toTop){ toTop.classList.toggle('show', st>600); }
     ticking=false;
@@ -72,26 +73,23 @@
     });
   }
 
-  /* Rotating focus line in the hero (static text remains without JS) */
+  /* Rotating focus line in the hero (static text remains without JS).
+     Crossfade only — no type/delete fragments; re-checks reduced
+     motion every cycle and pauses off-screen or in a hidden tab. */
   var rot=document.getElementById('roleRotator');
-  if(rot&&!rm.matches){
+  if(rot){
     var phrases=['SOC Analysis','Vulnerability Assessment','Threat Intelligence','DevSecOps','AI Security','Secure Software Development'];
-    var pi=0, ci=phrases[0].length-1, deleting=false; /* ci=len-1: first tick completes the word, then deletes (ci=len never satisfies ci===word.length after ci++) */
-    function tick(){
-      var word=phrases[pi];
-      if(!deleting){
-        ci++;
-        rot.textContent=word.slice(0,ci);
-        if(ci===word.length){ deleting=true; setTimeout(tick,1700); return; }
-        setTimeout(tick,55);
-      } else {
-        ci--;
-        rot.textContent=word.slice(0,ci);
-        if(ci===0){ deleting=false; pi=(pi+1)%phrases.length; setTimeout(tick,350); return; }
-        setTimeout(tick,28);
-      }
+    var pi=0, heroVisible=true;
+    var heroEl=document.querySelector('header');
+    if('IntersectionObserver' in window&&heroEl){ new IntersectionObserver(function(en){ heroVisible=en[0].isIntersecting; }).observe(heroEl); }
+    rot.style.transition='opacity .22s ease';
+    function rotTick(){
+      if(rm.matches||document.hidden||!heroVisible){ setTimeout(rotTick,900); return; }
+      setTimeout(rotTick,2600);
+      rot.style.opacity='0';
+      setTimeout(function(){ if(rm.matches) return; pi=(pi+1)%phrases.length; rot.textContent=phrases[pi]; rot.style.opacity='1'; },230);
     }
-    setTimeout(tick,1900);
+    setTimeout(rotTick,2600);
   }
 
   /* Project filters */
@@ -131,13 +129,13 @@
      cut in Phase 2 (Emil cut list): decorative motion, no meaning. */
   if(window.matchMedia('(pointer: fine)').matches&&!rm.matches){
     document.querySelectorAll('.card').forEach(function(el){
-      var raf=null;
-      el.addEventListener('pointermove',function(e){
+      var raf=null, lx=0, ly=0;
+      el.addEventListener('pointermove',function(e){ lx=e.clientX; ly=e.clientY;
         if(raf) return;
         raf=requestAnimationFrame(function(){
           var r=el.getBoundingClientRect();
-          el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
-          el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+          el.style.setProperty('--mx',(((lx-r.left)/r.width)*100)+'%');
+          el.style.setProperty('--my',(((ly-r.top)/r.height)*100)+'%');
           raf=null;
         });
       },{passive:true});

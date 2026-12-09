@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K+HXQ64aoJqlAWz6B/ZxS70dXBR7HcvMZFLIpYm3YsQ=' 'sha256-DamCoPgB/VkDCPsu0R6X4sJsz1c66vGlUGBXLu04Yxg='; style-src 'self' 'sha256-puWyCwUT640XmHLgCz2V3DWL9mz2f8Vj/XwRIYT7Q1o=' 'sha256-aBs6FCHttzcnKrMojf/lO+PpHmPFwwK7nXLEtBJb09o='; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DamCoPgB/VkDCPsu0R6X4sJsz1c66vGlUGBXLu04Yxg='; style-src 'self' 'sha256-puWyCwUT640XmHLgCz2V3DWL9mz2f8Vj/XwRIYT7Q1o=' 'sha256-aBs6FCHttzcnKrMojf/lO+PpHmPFwwK7nXLEtBJb09o='; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests;">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiClickjack">html{display:none !important}</style>
@@ -13,6 +13,8 @@
 <meta name="description" content="Case study: Deceptive-Net, a WGAN-GP framework that generates hyper-realistic honey-tokens to mislead attackers during reconnaissance. MCA capstone.">
 <link rel="canonical" href="https://manoj-2424150118.github.io/deceptive-net.html">
 <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="author" content="Manoj Kumar Sharma">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1f13">
@@ -89,7 +91,6 @@
 <main id="main" tabindex="-1">
 <header id="top">
   <div class="wrap">
-    <p class="eyebrow"><a href="/">Home</a> / <a href="/#projects">Projects</a> / Deceptive-Net</p>
     <p class="kicker">Case Study · Academic Capstone · Jan – Jun 2026</p>
     <h1>Deceptive-Net — Honey-Token <em>Generative Framework</em></h1>
     <p class="lede">Attackers reconnoitre networks and hunt for credentials long before defenders notice. Deceptive-Net turns that reconnaissance against them: an AI-driven defensive system that uses a Wasserstein GAN (WGAN-GP) to generate hyper-realistic honey-tokens and deceptive network artefacts, so the first thing an attacker touches is a trap that reveals them.</p>
@@ -113,7 +114,7 @@
 <section id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <div class="card">
+    <div class="prose">
       <h3>WGAN-GP generation</h3>
       <p>A Wasserstein GAN with gradient penalty learns the distribution of realistic credentials and artefacts. The Wasserstein objective gives stable, measurable training progress compared with a vanilla GAN, and the gradient penalty enforces the Lipschitz constraint that keeps the critic — and therefore the generator — honest.</p>
       <h3>The hard part: repetitive tokens</h3>

@@ -22,7 +22,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:4
 img{max-width:100%;display:block}
 a{color:var(--accent-2);text-decoration:none;text-underline-offset:3px}
 a:hover{text-decoration:underline}
-:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
 main:focus{outline:none}
 .wrap{position:relative;max-width:var(--max);width:100%;margin:0 auto;padding:0 24px}
 .skip{position:absolute;left:-9999px;top:auto}
@@ -99,9 +99,6 @@ a.chip:hover{border-color:var(--accent-2);color:var(--ink);text-decoration:none;
 .portrait-card img{display:block;width:100%;height:auto}
 .gaze-stage{position:relative}
 .gaze-stage>img{transition:opacity .6s ease}
-.avatar-3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease;pointer-events:none}
-.gaze-stage.has-3d .avatar-3d{opacity:1}
-.gaze-stage.has-3d>img{opacity:0}
 .portrait-facts{padding:14px 6px 0;text-align:center}
 .portrait-facts strong{display:block;font-weight:600;font-size:.95rem}
 .portrait-facts span{color:var(--ink-3);font-size:.84rem}
@@ -223,7 +220,7 @@ footer .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin
 
 /* === v2 polish (Dec 2026) — designer/animator pass.
    Method: custom-skills web_designer + web_animator + animation_library.
-   Transform/opacity only; one easing curve. Phase 2 (GSAP) retired the
+   Transform/opacity only; one authored curve plus a strong micro variant. Phase 2 (GSAP) retired the
    .reveal / .rv-item CSS below this block; scroll motion now lives in
    js/motion.js and CSS keeps only hover/press/state feedback. === */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-out-strong:cubic-bezier(.23,1,.32,1)}
@@ -307,3 +304,89 @@ section h2::after{content:"";display:block;width:56px;height:3px;border-radius:2
 #projects.h-on .grid{display:flex;flex-wrap:nowrap;align-items:stretch;will-change:transform}
 #projects.h-on .grid .card{flex:0 0 min(500px,85vw)}
 #projects.h-on .grid .featured,#projects.h-on .grid .span-all{flex-basis:min(780px,92vw)}
+
+/* === Premium upgrade pass (Dec 2026) — finish, rhythm, native track.
+   External-stylesheet overrides only: no inline blocks touched, so the
+   CSP hash set is unchanged. Tokens/contrast values are preserved. === */
+
+/* Deeper page glow (dark schemes only; light scheme keeps its own) */
+@media (prefers-color-scheme: dark){
+  body{background-image:radial-gradient(1000px 560px at 85% -5%,rgba(242,70,46,.10),transparent 60%),radial-gradient(820px 520px at -10% 25%,rgba(46,106,74,.15),transparent 55%),linear-gradient(180deg,rgba(238,229,212,.025),transparent 320px)}
+}
+
+/* Portrait: arch crop + halo, matching og-cover.jpg */
+.portrait-wrap{position:relative}
+.portrait-wrap::before{content:"";position:absolute;inset:6% -8% -4% 10%;background:radial-gradient(closest-side,rgba(242,70,46,.20),transparent 72%);filter:blur(12px);pointer-events:none}
+.portrait-card{z-index:1;border-radius:190px 190px 22px 22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 34px 90px rgba(0,0,0,.48),0 0 0 6px rgba(242,70,46,.05)}
+@media (prefers-color-scheme: light){
+  .portrait-card{box-shadow:0 30px 70px rgba(29,74,53,.20),0 0 0 6px rgba(242,70,46,.06)}
+}
+
+/* Primary button presence */
+.btn.primary{box-shadow:0 10px 28px rgba(242,70,46,.22)}
+.btn.primary:hover{box-shadow:0 14px 34px rgba(242,70,46,.30)}
+
+/* Hero secondary actions as quiet text links (nav/contact keep buttons) */
+.cta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.hero-social{min-height:44px;display:inline-flex;align-items:center;color:var(--accent-2);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* Skills as an editorial list, not pills */
+.skills{display:flex;flex-wrap:wrap;gap:4px 22px}
+.skills span{border:0;background:none;border-radius:0;padding:2px 0;cursor:default}
+.skills span:hover{border-color:transparent;color:var(--ink-2)}
+
+/* Case-study prose (unboxed) */
+.prose{max-width:68ch}
+.prose p{margin-bottom:16px}
+.prose h3{font-size:1.08rem;margin:22px 0 6px}
+
+/* Touch targets >= 44px */
+.brand{min-height:44px}
+.chip{min-height:44px;display:inline-flex;align-items:center}
+.btn.small{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+footer .links a{min-height:44px;display:inline-flex;align-items:center}
+
+/* Nav: scrollable mobile panel + visible active pill */
+@media(max-width:1024px){
+  .navlinks{max-height:calc(100dvh - 63px);overflow-y:auto}
+  .navlinks a.active{background:var(--panel-2);border-radius:999px;padding-left:16px;padding-right:16px;font-weight:600}
+}
+
+/* Hero command line wraps on narrow screens */
+@media(max-width:560px){
+  .cmdline{white-space:normal;max-width:100%}
+  .cmdline #roleRotator{white-space:normal;overflow:visible;text-overflow:clip}
+}
+
+/* Section rhythm eases on phones */
+@media(max-width:639px){section{padding:48px 0}}
+
+/* Safe-area aware fixed chrome; to-top hidden from tab order when hidden */
+.to-top{right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));visibility:hidden;transition:opacity .25s var(--ease-out),transform .25s var(--ease-out),visibility 0s linear .25s}
+.to-top.show{visibility:visible;transition:opacity .25s var(--ease-out),transform .25s var(--ease-out),visibility 0s}
+.toast{max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+
+/* Projects: native horizontal snap track (no scroll pin) */
+#projects.h-on .wrap{overflow:visible}
+#projects.h-on .grid{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px 2px 18px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--accent) transparent;will-change:auto;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+#projects.h-on .grid::-webkit-scrollbar{height:8px}
+#projects.h-on .grid::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}
+#projects.h-on .grid::-webkit-scrollbar-track{background:transparent}
+#projects.h-on .grid .card{scroll-snap-align:start}
+
+/* No-JS fallback: present the mobile nav statically (html.js is added by
+   the hashed inline script, so this needs no new inline block). */
+@media(max-width:1024px){
+  html:not(.js) .navlinks{position:static;opacity:1;visibility:visible;transform:none;max-height:none;overflow:visible}
+  html:not(.js) .menu-toggle{display:none}
+}
+
+/* Print: never inherit animation/filter/pin state */
+@media print{
+  main section,main section *{opacity:1!important;visibility:visible!important;transform:none!important}
+  .card.hide{display:block!important}
+  #projects.h-on .wrap{overflow:visible}
+  #projects.h-on .grid{display:grid!important;flex-wrap:wrap;overflow:visible;transform:none!important;-webkit-mask-image:none;mask-image:none}
+  .card{break-inside:avoid}
+  a[href^="http"]::after{content:" (" attr(href) ")";overflow-wrap:anywhere;font-size:.85em}
+}

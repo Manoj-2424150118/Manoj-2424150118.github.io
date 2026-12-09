@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+vl/MHFlXgYVpQzquQnEZdnZ//LmG2RWsCPwRjw3MhI=' 'sha256-DamCoPgB/VkDCPsu0R6X4sJsz1c66vGlUGBXLu04Yxg='; style-src 'self' 'sha256-puWyCwUT640XmHLgCz2V3DWL9mz2f8Vj/XwRIYT7Q1o=' 'sha256-aBs6FCHttzcnKrMojf/lO+PpHmPFwwK7nXLEtBJb09o='; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DamCoPgB/VkDCPsu0R6X4sJsz1c66vGlUGBXLu04Yxg='; style-src 'self' 'sha256-puWyCwUT640XmHLgCz2V3DWL9mz2f8Vj/XwRIYT7Q1o=' 'sha256-aBs6FCHttzcnKrMojf/lO+PpHmPFwwK7nXLEtBJb09o='; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests;">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiClickjack">html{display:none !important}</style>
@@ -13,6 +13,8 @@
 <meta name="description" content="Case study: Aegis, a personal cyber defense platform with ten detection tools — phishing, malware, passwords, vault, audits — built with FastAPI & React.">
 <link rel="canonical" href="https://manoj-2424150118.github.io/aegis.html">
 <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="author" content="Manoj Kumar Sharma">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1f13">
@@ -92,7 +94,6 @@
 <main id="main" tabindex="-1">
 <header id="top">
   <div class="wrap">
-    <p class="eyebrow"><a href="/">Home</a> / <a href="/#projects">Projects</a> / Aegis</p>
     <p class="kicker">Case Study · Full-Stack Security Product · Oct 2026</p>
     <h1>Aegis — Personal Cyber <em>Defense Platform</em></h1>
     <p class="lede">Most people are not compromised by nation-state zero-days. They are compromised by a phishing link in an SMS, a fake “verify your account” email, a malware attachment disguised as an invoice, or a weak password that leaked in someone else's breach. Aegis gives a non-technical user one place to check each of these before it hurts them — and the platform itself is hardened against the OWASP Top 10.</p>
@@ -155,7 +156,7 @@
 <section id="architecture">
   <div class="wrap">
     <h2>Architecture</h2>
-    <div class="card">
+    <div class="prose">
       <p>A React/TypeScript single-page app served with a FastAPI backend, containerised with Docker. Every analysis is streamed to the browser stage-by-stage over Server-Sent Events, so the user watches each check execute and the running risk score build — the streamed result is byte-for-byte identical to the classic API result, a parity enforced by tests. Every finding in every report ships with a concrete suggested fix written for the person holding the report; a test enforces that no finding can ship without one.</p>
     </div>
   </div>
@@ -164,7 +165,7 @@
 <section id="security">
   <div class="wrap">
     <h2>How Aegis secures itself</h2>
-    <div class="card">
+    <div class="prose">
       <p>Parameterised SQLAlchemy queries and Pydantic validation on every request body. JWT required on protected routes, with per-user row scoping on every query. Argon2id password hashing with a 12-character minimum, account lockout after five failed attempts, and generic authentication errors that never reveal whether an account exists. Short-lived access tokens; secrets come from the environment only. Rate limiting is enforced globally and more strictly on authentication endpoints. Outbound fetches are restricted to public http/https targets with timeouts, blocking SSRF against private and loopback addresses. CORS is allowlisted, a strict CSP and security-headers middleware are applied, and Dependabot, Bandit, CodeQL and npm audit run in CI.</p>
     </div>
   </div>

@@ -71,7 +71,7 @@
         }
         if (blocks.length) {
           tl.from(blocks, {
-            y: 26, autoAlpha: 0, duration: 0.7, ease: siteEase, stagger: 0.08,
+            y: 26, autoAlpha: 0, immediateRender: false, duration: 0.7, ease: siteEase, stagger: 0.08,
             clearProps: 'transform'
           }, 0.05);
         }
@@ -81,9 +81,9 @@
          Split after fonts load so word masks are measured in the
          display face, not the fallback. Plain-text h2s only. */
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
+        document.fonts.ready.then(function () { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           document.querySelectorAll('main h2').forEach(function (h2) {
-            if (h2.childElementCount > 0 || !h2.textContent.trim()) return;
+            if (h2.childElementCount > 0 || !h2.textContent.trim()) return; if (h2.getBoundingClientRect().top < window.innerHeight * 0.88) return;
             SplitText.create(h2, {
               type: 'words',
               mask: 'words',
@@ -91,7 +91,7 @@
               autoSplit: true,
               onSplit: function (self) {
                 return gsap.from(self.words, {
-                  yPercent: 118, duration: 0.75, ease: siteEase, stagger: 0.045,
+                  yPercent: 118, immediateRender: false, duration: 0.75, ease: siteEase, stagger: 0.045,
                   scrollTrigger: { trigger: h2, start: 'top 88%', once: true }
                 });
               }
@@ -120,32 +120,24 @@
         }
       }
 
-      /* ---------- Pinned Projects story (desktop only) ----------
-         The section holds still while the project cards travel past
-         horizontally. On smaller screens the grid simply stacks and
-         the generic reveal above handles it. */
+      /* ---------- Projects horizontal track (native, desktop) ----------
+         No scroll pin: the track itself scrolls horizontally with
+         snap, so keyboard focus, live filtering and printing all
+         stay sane. On smaller screens the grid simply stacks. */
       var proj = document.getElementById('projects');
       if (isDesktop && proj && projectsHandledByPin) {
         var track = proj.querySelector('.grid');
         if (track) {
           proj.classList.add('h-on');
-          var dist = function () {
-            return Math.max(0, track.scrollWidth - track.clientWidth);
+          track.setAttribute('tabindex', '0');
+          track.setAttribute('role', 'region');
+          track.setAttribute('aria-label', 'Projects - scroll horizontally');
+          return function () {
+            proj.classList.remove('h-on');
+            track.removeAttribute('tabindex');
+            track.removeAttribute('role');
+            track.removeAttribute('aria-label');
           };
-          gsap.to(track, {
-            x: function () { return -dist(); },
-            ease: 'none',
-            invalidateOnRefresh: true,
-            scrollTrigger: {
-              trigger: proj,
-              start: 'top top',
-              end: function () { return '+=' + dist(); },
-              pin: true,
-              scrub: 0.6,
-              anticipatePin: 1
-            }
-          });
-          return function () { proj.classList.remove('h-on'); };
         }
       }
     }

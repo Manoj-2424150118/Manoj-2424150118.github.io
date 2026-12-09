@@ -26,7 +26,7 @@ const common = [
   'Logo-3D.png',
   'favicon.ico',
   'portrait-base.webp',
-  'models/avatar.glb',
+  'portrait-640.webp',
   'og-cover.jpg',
   'og-aegis.jpg',
   'og-deceptive-net.jpg',
@@ -46,6 +46,10 @@ for (const file of files) {
   if (!existsSync(file)) continue;
   cpSync(file, join(out, file), { recursive: true });
 }
+
+// The unfinished 3D avatar bundle stays in the repo but out of
+// the deploy artifact: no page loads it (~54 MB dead weight).
+rmSync(join(out, 'js', 'avatar3d.bundle.js'), { force: true });
 
 // Include the IndexNow key file if present (32 hex chars + .txt).
 for (const file of readdirSync('.')) {
