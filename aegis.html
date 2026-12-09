@@ -107,27 +107,47 @@
 <section id="modules">
   <div class="wrap">
     <h2>The ten protection modules</h2>
-    <div class="card">
-      <h3>1. Phishing URL Analyser</h3>
-      <p>Detects IP-literal hosts, punycode and homograph domains, typosquatting against known brands (including Indian banks and UPI), brand-in-host tricks, URL shorteners, credential keywords and DGA-like entropy — returned as explained, weighted findings, not a bare score.</p>
-      <h3>2. Phishing &amp; BEC Email Analyser</h3>
-      <p>Checks SPF/DKIM/DMARC failures, Reply-To and Return-Path mismatches, display-name spoofing, urgency and pressure language, and link-text versus destination mismatches — then re-scores every link in the email with the URL analyser.</p>
-      <h3>3. Malware File Scanner</h3>
-      <p>Static analysis only: magic-byte type spoofing, double extensions, dangerous file types, Shannon entropy for packers, embedded droppers and macro auto-exec markers. Files are scanned in memory — never executed, never written to disk.</p>
-      <h3>4. Password Lab &amp; Breach Check</h3>
-      <p>Entropy and offline crack-time estimation, common-password detection, and a secure generator built on Python's <em>secrets</em> module with diceware-style passphrases — plus Have-I-Been-Pwned breach lookups using k-anonymity: only the first five hex characters of the password's SHA-1 hash ever leave the machine.</p>
-      <h3>5. Encrypted Vault</h3>
-      <p>AES-256-GCM authenticated encryption with keys derived from the user's master password via Argon2id. The server stores ciphertext only — a database leak reveals nothing, and tampering is caught by the GCM tag.</p>
-      <h3>6. Website Security Audit</h3>
-      <p>Grades any site A–F on HTTPS/HSTS, CSP, X-Frame-Options, MIME-sniffing protection, Referrer/Permissions policies and cookie flags.</p>
-      <h3>7. Scam Message Checker</h3>
-      <p>Built for the scams Indians actually receive: digital-arrest and agency impersonation, KYC and account-block threats, OTP harvesting, UPI redirection and Telegram task scams — and it re-scores every link inside the message.</p>
-      <h3>8. Domain Security Checker</h3>
-      <p>Live DNS grading of the records that stop email spoofing: SPF, DMARC policy strength, and CAA.</p>
-      <h3>9. TLS Certificate Inspector</h3>
-      <p>Real TLS handshakes covering chain verification, hostname coverage, expiry runway and protocol version — including an unverified re-handshake so broken certificates are reported, not hidden.</p>
-      <h3>10. Secret Scanner</h3>
-      <p>Finds leaked credentials in text and config files: provider API-key formats, high-entropy assignments, Luhn-valid card numbers and recovery seed phrases. Findings are scored and shown masked only — the secret itself is never echoed back in full.</p>
+    <div class="grid two">
+      <div class="card">
+        <h3>1. Phishing URL Analyser</h3>
+        <p>Detects IP-literal hosts, punycode and homograph domains, typosquatting against known brands (including Indian banks and UPI), brand-in-host tricks, URL shorteners, credential keywords and DGA-like entropy — returned as explained, weighted findings, not a bare score.</p>
+      </div>
+      <div class="card">
+        <h3>2. Phishing &amp; BEC Email Analyser</h3>
+        <p>Checks SPF/DKIM/DMARC failures, Reply-To and Return-Path mismatches, display-name spoofing, urgency and pressure language, and link-text versus destination mismatches — then re-scores every link in the email with the URL analyser.</p>
+      </div>
+      <div class="card">
+        <h3>3. Malware File Scanner</h3>
+        <p>Static analysis only: magic-byte type spoofing, double extensions, dangerous file types, Shannon entropy for packers, embedded droppers and macro auto-exec markers. Files are scanned in memory — never executed, never written to disk.</p>
+      </div>
+      <div class="card">
+        <h3>4. Password Lab &amp; Breach Check</h3>
+        <p>Entropy and offline crack-time estimation, common-password detection, and a secure generator built on Python's <em>secrets</em> module with diceware-style passphrases — plus Have-I-Been-Pwned breach lookups using k-anonymity: only the first five hex characters of the password's SHA-1 hash ever leave the machine.</p>
+      </div>
+      <div class="card">
+        <h3>5. Encrypted Vault</h3>
+        <p>AES-256-GCM authenticated encryption with keys derived from the user's master password via Argon2id. The server stores ciphertext only — a database leak reveals nothing, and tampering is caught by the GCM tag.</p>
+      </div>
+      <div class="card">
+        <h3>6. Website Security Audit</h3>
+        <p>Grades any site A–F on HTTPS/HSTS, CSP, X-Frame-Options, MIME-sniffing protection, Referrer/Permissions policies and cookie flags.</p>
+      </div>
+      <div class="card">
+        <h3>7. Scam Message Checker</h3>
+        <p>Built for the scams Indians actually receive: digital-arrest and agency impersonation, KYC and account-block threats, OTP harvesting, UPI redirection and Telegram task scams — and it re-scores every link inside the message.</p>
+      </div>
+      <div class="card">
+        <h3>8. Domain Security Checker</h3>
+        <p>Live DNS grading of the records that stop email spoofing: SPF, DMARC policy strength, and CAA.</p>
+      </div>
+      <div class="card">
+        <h3>9. TLS Certificate Inspector</h3>
+        <p>Real TLS handshakes covering chain verification, hostname coverage, expiry runway and protocol version — including an unverified re-handshake so broken certificates are reported, not hidden.</p>
+      </div>
+      <div class="card">
+        <h3>10. Secret Scanner</h3>
+        <p>Finds leaked credentials in text and config files: provider API-key formats, high-entropy assignments, Luhn-valid card numbers and recovery seed phrases. Findings are scored and shown masked only — the secret itself is never echoed back in full.</p>
+      </div>
     </div>
   </div>
 </section>
