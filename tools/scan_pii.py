@@ -28,9 +28,18 @@ SKIP_DIRS = {".git", "node_modules", "audit", "_site", "tools"}
 # and the strict PHONE regex false-positives on numeric constants inside
 # them — js/avatar3d.bundle.js is a vendored three.js build whose shader
 # code contains the sRGB constant 0.9478672986 (verified: the only PHONE
-# match in the file, and it is not a real number). Keep this list explicit
+# match in the file, and it is not a real number). The vendored GSAP 3.15.1
+# builds likewise carry only the library author's public contact
+# (jack@greensock.com) in their license headers — not user PII — and the
+# same numeric-constant false-positive risk. Keep this list explicit
 # so every authored file stays scanned.
-SKIP_FILES = frozenset({"js/avatar3d.bundle.js"})
+SKIP_FILES = frozenset({
+    "js/avatar3d.bundle.js",
+    "js/gsap.min.js",
+    "js/ScrollTrigger.min.js",
+    "js/SplitText.min.js",
+    "js/CustomEase.min.js",
+})
 
 
 def redact(value: str) -> str:
