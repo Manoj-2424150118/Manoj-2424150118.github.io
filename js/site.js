@@ -128,4 +128,59 @@
     },{threshold:0.08});
     els.forEach(function(e){io.observe(e)});
   }
+
+  /* v2 (Dec 2026, web_animator + animation_library): staggered item
+     reveals inside grids and the stats band. Hidden state comes only
+     from the .rv-item class added here, so no-JS shows everything. */
+  var rvItems=[];
+  document.querySelectorAll('main .grid, .stats .wrap').forEach(function(scope){
+    var kids=[];
+    for(var i=0;i<scope.children.length;i++){
+      var c=scope.children[i];
+      if(c.classList.contains('card')||c.classList.contains('stat')) kids.push(c);
+    }
+    kids.forEach(function(el,j){
+      el.classList.add('rv-item');
+      el.style.setProperty('--rvd', Math.min(j*70,420)+'ms');
+      rvItems.push(el);
+    });
+  });
+  if(rvItems.length){
+    if(!('IntersectionObserver' in window)||rm.matches){ rvItems.forEach(function(e){e.classList.add('in')}); }
+    else{
+      var io2=new IntersectionObserver(function(entries){
+        entries.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io2.unobserve(x.target); }});
+      },{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
+      rvItems.forEach(function(e){io2.observe(e)});
+    }
+  }
+
+  /* v2: card spotlight (pointer-tracked --mx/--my) and a gentle
+     portrait tilt. Fine pointers only; off under reduced motion. */
+  if(window.matchMedia('(pointer: fine)').matches&&!rm.matches){
+    document.querySelectorAll('.card').forEach(function(el){
+      var raf=null;
+      el.addEventListener('pointermove',function(e){
+        if(raf) return;
+        raf=requestAnimationFrame(function(){
+          var r=el.getBoundingClientRect();
+          el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+          el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+          raf=null;
+        });
+      },{passive:true});
+    });
+    var pc=document.querySelector('.portrait-card');
+    if(pc){
+      /* The entrance animation's fill would override the tilt transform;
+         clear it once the entrance has played. */
+      pc.addEventListener('animationend',function(){ pc.style.animation='none'; },{once:true});
+      pc.addEventListener('pointermove',function(e){
+        var r=pc.getBoundingClientRect();
+        var dx=(e.clientX-r.left)/r.width-0.5, dy=(e.clientY-r.top)/r.height-0.5;
+        pc.style.transform='perspective(1100px) rotateX('+(-dy*3.5).toFixed(2)+'deg) rotateY('+(dx*3.5).toFixed(2)+'deg)';
+      },{passive:true});
+      pc.addEventListener('pointerleave',function(){ pc.style.transform=''; });
+    }
+  }
 })();

@@ -224,6 +224,64 @@ footer .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin
   section,header{padding:28px 0}
 }
 
+/* === v2 polish (Dec 2026) — designer/animator pass.
+   Method: custom-skills web_designer + web_animator + animation_library.
+   Transform/opacity only; one easing curve; hidden states come from
+   script-added classes (.rv-item) so no-JS always shows everything. === */
+:root{--ease-out:cubic-bezier(.22,1,.36,1)}
+h1,h2{text-wrap:balance}
+.lede,.section-lede{text-wrap:pretty}
+
+/* Hero entrance choreography: eyebrow -> headline -> lede -> CTAs -> portrait */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+header .availability,header .eyebrow,header h1,header .jobtitle,header .cmdline,header .lede,header .meta,header .cta{animation:rise .8s var(--ease-out) both}
+header .eyebrow{animation-delay:.07s}
+header h1{animation-delay:.14s}
+header .jobtitle{animation-delay:.21s}
+header .cmdline{animation-delay:.28s}
+header .lede{animation-delay:.35s}
+header .meta{animation-delay:.42s}
+header .cta{animation-delay:.49s}
+.portrait-card{animation:rise .9s var(--ease-out) .18s both;transition:transform .45s var(--ease-out)}
+
+/* Heading rule draw: accent rule under each section heading, drawn when
+   the section reveals (sections without .reveal simply never draw it) */
+section h2::after{content:"";display:block;width:56px;height:3px;border-radius:2px;background:var(--accent);margin-top:14px;transform:scaleX(0);transform-origin:0 50%;transition:transform .8s var(--ease-out) .15s}
+section.reveal.in h2::after{transform:scaleX(1)}
+
+/* Staggered item reveals (JS adds .rv-item + --rvd, then .in) */
+.js .rv-item{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);transition-delay:var(--rvd,0s)}
+.js .rv-item.in{opacity:1;transform:none}
+
+/* Card spotlight: pointer-tracked radial highlight (JS sets --mx/--my).
+   A translucent overlay, never an animated shadow. */
+.card{position:relative}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.07),transparent 65%)}
+.card:hover::before{opacity:1}
+
+/* Primary-button shine sweep */
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-130%) skewX(-18deg);transition:transform .6s var(--ease-out)}
+.btn.primary:hover::after{transform:translateX(260%) skewX(-18deg)}
+
+/* Skill pills lift like the rest of the system */
+.skills span{transition:transform .2s var(--ease-out),border-color .2s,color .2s}
+.skills span:hover{transform:translateY(-2px);border-color:var(--accent-2);color:var(--ink)}
+
+@media(prefers-reduced-motion:reduce){
+  .js .rv-item{transform:none;transition:opacity 200ms ease!important}
+  section h2::after{transform:scaleX(1)}
+  .card::before,.btn.primary::after{display:none}
+  .portrait-card{transition:none}
+}
+@media (prefers-color-scheme: light){
+  .card::before{background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(169,46,20,.07),transparent 65%)}
+}
+@media print{
+  header .availability,header .eyebrow,header h1,header .jobtitle,header .cmdline,header .lede,header .meta,header .cta,.portrait-card{animation:none!important}
+  section h2::after{transform:scaleX(1)}
+}
+
 /* Resume (HTML) page */
 .resume-doc section{padding:30px 0}
 .resume-doc h2{font-size:1.55rem;margin-bottom:12px}
