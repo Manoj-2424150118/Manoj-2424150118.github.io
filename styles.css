@@ -412,3 +412,19 @@ footer .links a{min-height:44px;display:inline-flex;align-items:center}
 .scroll-cue span{width:2px;height:42px;border-radius:99px;background:linear-gradient(to bottom,var(--accent),transparent);transform-origin:top;animation:cueDrop 2s var(--ease-out) infinite}
 @keyframes cueDrop{0%{transform:scaleY(.4);opacity:.35}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:.35}}
 @media print{.scroll-cue,.proj-controls{display:none!important}}
+
+/* === Mesh3D benchmark pass v3 (Dec 2026) — reactive avatar + particles.
+   Primary pattern donor: Zaka Ullah Waheed (mesh3d.gallery/website/zaka-ullah-waheed),
+   a developer portfolio whose hero is a cursor-reactive avatar of the maker.
+   Secondary donors: Oleg Vishnevsky (particle portrait), niceunderground
+   (terminal + drifting particles), Konrad Makowski (scroll journey).
+   Execution is 2.5D CSS/canvas at this site's scale: no WebGL payload,
+   recruiter-fast, reduced-motion safe. === */
+.hero-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+@media (prefers-reduced-transparency: reduce){.hero-particles{display:none}}
+.gaze-stage{transform:perspective(900px) rotateX(calc(var(--py,0)*-3deg)) rotateY(calc(var(--px,0)*3deg));transition:transform .25s ease-out}
+.gaze-stage>img{transform:translate(calc(var(--px,0)*8px),calc(var(--py,0)*8px));transition:transform .25s ease-out,opacity .6s ease}
+.portrait-card{transition:box-shadow .6s ease-out}
+.portrait-card.pulse{box-shadow:0 34px 90px rgba(0,0,0,.48),0 0 0 8px rgba(242,70,46,.16)}
+@media (prefers-color-scheme: light){.portrait-card.pulse{box-shadow:0 30px 70px rgba(29,74,53,.22),0 0 0 8px rgba(242,70,46,.14)}}
+@media print{.hero-particles{display:none}.gaze-stage,.gaze-stage>img{transform:none!important}}
