@@ -132,11 +132,30 @@
           track.setAttribute('tabindex', '0');
           track.setAttribute('role', 'region');
           track.setAttribute('aria-label', 'Projects - scroll horizontally');
+          var prevBtn = document.getElementById('projPrev');
+          var nextBtn = document.getElementById('projNext');
+          var fill = document.getElementById('projProgressFill');
+          var step = function () { var card = track.querySelector('.card'); return card ? card.offsetWidth + 24 : 480; };
+          var onScrollTrack = function () {
+            if (!fill) return;
+            var max = track.scrollWidth - track.clientWidth;
+            fill.style.transform = 'scaleX(' + (max > 0 ? track.scrollLeft / max : 0) + ')';
+          };
+          var go = function (dir) { track.scrollBy({ left: dir * step(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+          var onPrev = function () { go(-1); };
+          var onNext = function () { go(1); };
+          if (prevBtn) prevBtn.addEventListener('click', onPrev);
+          if (nextBtn) nextBtn.addEventListener('click', onNext);
+          track.addEventListener('scroll', onScrollTrack, { passive: true });
+          onScrollTrack();
           return function () {
             proj.classList.remove('h-on');
             track.removeAttribute('tabindex');
             track.removeAttribute('role');
             track.removeAttribute('aria-label');
+            if (prevBtn) prevBtn.removeEventListener('click', onPrev);
+            if (nextBtn) nextBtn.removeEventListener('click', onNext);
+            track.removeEventListener('scroll', onScrollTrack);
           };
         }
       }

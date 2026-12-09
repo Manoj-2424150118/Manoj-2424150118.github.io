@@ -390,3 +390,25 @@ footer .links a{min-height:44px;display:inline-flex;align-items:center}
   .card{break-inside:avoid}
   a[href^="http"]::after{content:" (" attr(href) ")";overflow-wrap:anywhere;font-size:.85em}
 }
+
+/* === Benchmark pass v2 (Dec 2026) — showcase media + track controls.
+   Patterns synthesised from leading computer-field portfolios
+   (Brittany Chiang, Bruno Simon, Josh Comeau, Hamish Williams);
+   execution and content are original to this site. === */
+.card-media{margin:-26px -26px 18px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;border-bottom:1px solid var(--line)}
+.card-media img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;transition:transform .6s var(--ease-out)}
+@media(hover:hover){.card:hover .card-media img{transform:scale(1.03)}}
+@media print{.card-media{display:none}}
+.proj-controls{display:none}
+#projects.h-on .proj-controls{display:flex;align-items:center;gap:16px;margin-top:18px}
+.proj-nav{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,background .2s,transform .16s var(--ease-out-strong)}
+.proj-nav:hover{border-color:var(--accent-2);background:var(--panel-2)}
+.proj-nav:active{transform:scale(.96)}
+.proj-progress{flex:1;height:3px;border-radius:99px;background:var(--line);overflow:hidden}
+.proj-progress-fill{display:block;height:100%;background:var(--accent);border-radius:99px;transform:scaleX(0);transform-origin:left center}
+.archive-link{margin-top:26px}
+.archive-link a{color:var(--accent-2);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.scroll-cue{display:flex;justify-content:center;align-items:flex-start;min-height:44px;margin-top:6px}
+.scroll-cue span{width:2px;height:42px;border-radius:99px;background:linear-gradient(to bottom,var(--accent),transparent);transform-origin:top;animation:cueDrop 2s var(--ease-out) infinite}
+@keyframes cueDrop{0%{transform:scaleY(.4);opacity:.35}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:.35}}
+@media print{.scroll-cue,.proj-controls{display:none!important}}
