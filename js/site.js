@@ -108,6 +108,9 @@
         if(show) shown++;
       });
       if(count) count.textContent='Showing '+shown+' of '+cards.length;
+      /* The pinned Projects track (js/motion.js) measures card widths;
+         filtering changes them, so let ScrollTrigger re-measure. */
+      if(window.ScrollTrigger) window.ScrollTrigger.refresh();
     }
     filterBtns.forEach(function(b){
       b.addEventListener('click',function(){
@@ -119,44 +122,13 @@
     applyFilter('all');
   }
 
-  /* Reveal on scroll */
-  var els=document.querySelectorAll('.reveal');
-  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); }
-  else{
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); }});
-    },{threshold:0.08});
-    els.forEach(function(e){io.observe(e)});
-  }
+  /* Scroll reveals live in js/motion.js (GSAP) since Phase 2 — the
+     IntersectionObserver .reveal system and the .rv-item stagger were
+     retired so there is exactly one motion system. */
 
-  /* v2 (Dec 2026, web_animator + animation_library): staggered item
-     reveals inside grids and the stats band. Hidden state comes only
-     from the .rv-item class added here, so no-JS shows everything. */
-  var rvItems=[];
-  document.querySelectorAll('main .grid, .stats .wrap').forEach(function(scope){
-    var kids=[];
-    for(var i=0;i<scope.children.length;i++){
-      var c=scope.children[i];
-      if(c.classList.contains('card')||c.classList.contains('stat')) kids.push(c);
-    }
-    kids.forEach(function(el,j){
-      el.classList.add('rv-item');
-      el.style.setProperty('--rvd', Math.min(j*70,420)+'ms');
-      rvItems.push(el);
-    });
-  });
-  if(rvItems.length){
-    if(!('IntersectionObserver' in window)||rm.matches){ rvItems.forEach(function(e){e.classList.add('in')}); }
-    else{
-      var io2=new IntersectionObserver(function(entries){
-        entries.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io2.unobserve(x.target); }});
-      },{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
-      rvItems.forEach(function(e){io2.observe(e)});
-    }
-  }
-
-  /* v2: card spotlight (pointer-tracked --mx/--my) and a gentle
-     portrait tilt. Fine pointers only; off under reduced motion. */
+  /* Card spotlight (pointer-tracked --mx/--my). Fine pointers only;
+     off under reduced motion. The Phase 1 portrait pointer-tilt was
+     cut in Phase 2 (Emil cut list): decorative motion, no meaning. */
   if(window.matchMedia('(pointer: fine)').matches&&!rm.matches){
     document.querySelectorAll('.card').forEach(function(el){
       var raf=null;
@@ -170,17 +142,5 @@
         });
       },{passive:true});
     });
-    var pc=document.querySelector('.portrait-card');
-    if(pc){
-      /* The entrance animation's fill would override the tilt transform;
-         clear it once the entrance has played. */
-      pc.addEventListener('animationend',function(){ pc.style.animation='none'; },{once:true});
-      pc.addEventListener('pointermove',function(e){
-        var r=pc.getBoundingClientRect();
-        var dx=(e.clientX-r.left)/r.width-0.5, dy=(e.clientY-r.top)/r.height-0.5;
-        pc.style.transform='perspective(1100px) rotateX('+(-dy*3.5).toFixed(2)+'deg) rotateY('+(dx*3.5).toFixed(2)+'deg)';
-      },{passive:true});
-      pc.addEventListener('pointerleave',function(){ pc.style.transform=''; });
-    }
   }
 })();
