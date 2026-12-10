@@ -31,10 +31,14 @@ jobs:
       - name: Strict CSP present, no unsafe-inline, no external scripts
         run: |
           set -e
+          # NOTE: `set -e` ignores the exit status of commands after `!`, so
+          # `! grep ...` never fails the step even when the forbidden pattern
+          # IS present (verified 2026-12-10). Every forbidden-pattern check
+          # in this file is therefore an explicit if/exit, never `! grep`.
           grep -q 'http-equiv="Content-Security-Policy"' index.html
-          ! grep -q "unsafe-inline" index.html
-          ! grep -qE '<script[^>]+src="http' index.html
-          ! grep -qE '<link[^>]+href="http[^"]*\.css' index.html
+          if grep -q "unsafe-inline" index.html; then echo "FAIL: unsafe-inline found in index.html"; exit 1; fi
+          if grep -qE '<script[^>]+src="http' index.html; then echo "FAIL: external script src in index.html"; exit 1; fi
+          if grep -qE '<link[^>]+href="http[^"]*\.css' index.html; then echo "FAIL: external stylesheet link in index.html"; exit 1; fi
           grep -q "object-src 'none'" index.html
           grep -q "base-uri 'self'" index.html
           grep -q "frame-src 'none'" index.html
@@ -43,12 +47,14 @@ jobs:
       - name: No DOM injection sinks, source maps or secrets in site files
         run: |
           set -e
-          ! grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(' --include='*.js' --include='*.html' .
-          ! grep -rn 'sourceMappingURL' --include='*.js' --include='*.css' .
+          # js/SplitText.min.js is vendored GSAP 3.15.1: its innerHTML use is
+          # GSAP's own split logic over static headings, so it is excluded.
+          if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(' --include='*.js' --include='*.html' --exclude='SplitText.min.js' .; then echo "FAIL: DOM injection sink found"; exit 1; fi
+          if grep -rn 'sourceMappingURL' --include='*.js' --include='*.css' .; then echo "FAIL: sourceMappingURL found"; exit 1; fi
           test -z "$(find . -name '*.map' -not -path './.git/*' -print -quit)"
-          ! grep -rnE 'BEGIN [A-Z ]*PRIVATE KEY' --include='*.html' --include='*.js' --include='*.css' .
-          ! grep -rnE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}' --include='*.html' --include='*.js' --include='*.css' .
-          ! grep -qE 'href="(javascript|data):' index.html
+          if grep -rnE 'BEGIN [A-Z ]*PRIVATE KEY' --include='*.html' --include='*.js' --include='*.css' .; then echo "FAIL: private key found"; exit 1; fi
+          if grep -rnE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}' --include='*.html' --include='*.js' --include='*.css' .; then echo "FAIL: credential-like token found"; exit 1; fi
+          if grep -qE 'href="(javascript|data):' index.html; then echo "FAIL: javascript:/data: href in index.html"; exit 1; fi
           echo "Sink/map/secret checks passed"
       - name: Anti-clickjacking and self-hosted assets intact
         run: |
@@ -71,7 +77,7 @@ jobs:
           set -e
           for f in index.html aegis.html deceptive-net.html resume.html 404.html; do
             grep -q 'http-equiv="Content-Security-Policy"' "$f"
-            ! grep -q "unsafe-inline" "$f"
+            if grep -q "unsafe-inline" "$f"; then echo "FAIL: unsafe-inline found in $f"; exit 1; fi
             grep -q 'name="referrer"' "$f"
             grep -q 'id="antiClickjack"' "$f"
             grep -q 'anti-clickjack.js' "$f"
@@ -146,7 +152,7 @@ jobs:
           set -e
           curl -sL --max-time 30 "https://manoj-2424150118.github.io/" -o live.html -w "live HTTP %{http_code}\n"
           grep -q 'http-equiv="Content-Security-Policy"' live.html
-          ! grep -q "unsafe-inline" live.html
+          if grep -q "unsafe-inline" live.html; then echo "FAIL: unsafe-inline found in live HTML"; exit 1; fi
           grep -q "Manoj Kumar Sharma" live.html
           curl -sL --max-time 30 "https://manoj-2424150118.github.io/Manoj_Kumar_Sharma_Resume.pdf" -o live-resume.pdf
           python3 -m pip install --quiet --disable-pip-version-check pypdf
