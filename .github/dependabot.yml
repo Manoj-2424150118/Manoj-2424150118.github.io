@@ -1,9 +1,15 @@
 version: 2
 updates:
-  # The only supply-chain component this static site has is its GitHub
-  # Actions workflow. Dependabot opens PRs for action updates; the daily
-  # CVE intake (CISA KEV / Tenable / OpenCVE) reviews them before merge.
+  # Supply chain for this static site: the GitHub Actions workflow, plus
+  # the CI-only dev tools in tools/ (axe-core, html-validate — run via
+  # `npm ci` in security-check.yml, never shipped to visitors).
+  # Dependabot opens PRs for updates; the daily CVE intake
+  # (CISA KEV / Tenable / OpenCVE) reviews them before merge.
   - package-ecosystem: "github-actions"
     directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/tools"
     schedule:
       interval: "weekly"
