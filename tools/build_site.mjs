@@ -26,6 +26,7 @@ const common = [
   'Logo-3D.png',
   'Logo-108.png',
   'favicon.ico',
+  'apple-touch-icon.png',
   'portrait-base.webp',
   'portrait-640.webp',
   'portrait-1040.webp',
