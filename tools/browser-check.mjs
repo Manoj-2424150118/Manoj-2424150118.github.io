@@ -119,10 +119,12 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} 
 // ancestor background-colors (the gradient is a subtle overlay on an opaque
 // base) and asserts WCAG AA: 4.5:1 normal text, 3:1 large text (h1 em).
 // Button text on accent backgrounds is checked the same way: .filter-btn.active
-// is a solid accent-2 background, while .btn.primary sits on a two-stop
-// linear-gradient, so its text is asserted against the worst gradient stop
-// (the generic path would measure the page background instead and pass
-// spuriously — that gap hid white-on-salmon 2.30:1 in the dark scheme).
+// is a solid accent-2 background, while .btn.primary is a solid accent
+// background today (it was a two-stop linear-gradient when this check was
+// written), so its text is asserted against the worst gradient stop when a
+// gradient is present and against its composited solid background otherwise.
+// Measuring gradient stops only reported a spurious 99:1 pass once the
+// button became solid — an unmeasured background must fail, never pass.
 // .tag is covered too: accent-2 text on a translucent tomato chip, whose
 // effective background is the composite of the chip over the card panel.
 const CONTRAST_JS = `(() => {
@@ -142,8 +144,8 @@ const CONTRAST_JS = `(() => {
     const els = [...document.querySelectorAll(sel)];
     if (!els.length) continue;
     let worst = 99;
-    for (const el of els) { const fg = parse(getComputedStyle(el).color); const img = getComputedStyle(el).backgroundImage; const stops = [...img.matchAll(/rgba?\\(([^)]+)\\)/g)].map((m) => { const p = m[1].split(',').map(Number); return { r: p[0], g: p[1], b: p[2] }; }); for (const s of stops) { const l1 = lum(fg), l2 = lum(s); const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); if (ratio < worst) worst = ratio; } }
-    out.push({ sel, min, n: els.length, worst: Math.round(worst * 100) / 100 });
+    for (const el of els) { const fg = parse(getComputedStyle(el).color); const img = getComputedStyle(el).backgroundImage; const stops = [...img.matchAll(/rgba?\\(([^)]+)\\)/g)].map((m) => { const p = m[1].split(',').map(Number); return { r: p[0], g: p[1], b: p[2] }; }); const bgs = stops.length ? stops : [effBg(el)]; for (const s of bgs) { const l1 = lum(fg), l2 = lum(s); const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); if (ratio < worst) worst = ratio; } }
+    out.push({ sel, min, n: els.length, worst: worst === 99 ? 0 : Math.round(worst * 100) / 100 });
   }
   return out;
 })()`;
