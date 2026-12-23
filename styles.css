@@ -428,3 +428,19 @@ footer .links a{min-height:44px;display:inline-flex;align-items:center}
 .portrait-card.pulse{box-shadow:0 34px 90px rgba(0,0,0,.48),0 0 0 8px rgba(242,70,46,.16)}
 @media (prefers-color-scheme: light){.portrait-card.pulse{box-shadow:0 30px 70px rgba(29,74,53,.22),0 0 0 8px rgba(242,70,46,.14)}}
 @media print{.hero-particles{display:none}.gaze-stage,.gaze-stage>img{transform:none!important}}
+
+/* Forced-colors (Windows High Contrast): accent backgrounds are stripped
+   by the OS palette, so active/primary states get explicit system-colour
+   treatment instead of relying on the browser's colour mapping alone,
+   focus uses Highlight, and purely decorative layers drop out. */
+@media (forced-colors:active){
+  :focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  .btn,.chip,.filter-btn,.proj-nav,.availability,.cmdline{border:1px solid ButtonText}
+  .card,.tag,.portrait-card{border:1px solid CanvasText}
+  .btn.primary,.filter-btn.active{background:Highlight;color:HighlightText;border-color:Highlight}
+  .navlinks a.active{color:Highlight;text-decoration:underline;text-underline-offset:4px}
+  .navlinks a.active::after{background:Highlight}
+  .progress,.proj-progress-fill,.availability .dot{background:Highlight}
+  .hero-particles,.portrait-wrap::before,.card::before,.scroll-cue{display:none}
+  #projects.h-on .grid{-webkit-mask-image:none;mask-image:none}
+}

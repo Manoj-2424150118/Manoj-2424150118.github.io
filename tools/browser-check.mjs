@@ -214,6 +214,31 @@ await navigate('/');
 const darkAccent = await ev(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`);
 check('dark scheme restored (--accent)', darkAccent === '#f2462e', darkAccent);
 
+// --- 2c. Forced-colors (Windows High Contrast) ---
+// Active/primary states are normally distinguished by accent background
+// colour alone, which forced-colors mode strips. Assert they stay
+// distinguishable by more than font weight there: the active filter must
+// differ from an inactive one in background or outline, and the primary
+// button must keep a visible border.
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'forced-colors', value: 'active' }] }, sid);
+await navigate('/');
+const fc = await ev(`(() => {
+  const cs = (el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, color: s.color, borderColor: s.borderTopColor, borderWidth: s.borderTopWidth, outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth }; };
+  const active = document.querySelector('.filter-btn.active');
+  const inactive = document.querySelector('.filter-btn:not(.active)');
+  const primary = document.querySelector('.btn.primary');
+  return { matches: window.matchMedia('(forced-colors: active)').matches,
+    active: active && cs(active), inactive: inactive && cs(inactive), primary: primary && cs(primary) };
+})()`);
+check('forced-colors emulation applied', fc.matches === true, JSON.stringify(fc.matches));
+check('forced-colors active filter distinguishable', !!fc.active && !!fc.inactive &&
+  (fc.active.bg !== fc.inactive.bg || (fc.active.outlineStyle !== 'none' && fc.active.outlineWidth !== '0px')),
+  JSON.stringify({ active: fc.active, inactive: fc.inactive }));
+check('forced-colors primary button border visible', !!fc.primary &&
+  fc.primary.borderWidth !== '0px' && !/rgba\\(0, 0, 0, 0\\)|transparent/.test(fc.primary.borderColor),
+  JSON.stringify(fc.primary));
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sid);
+
 // --- 3. Reflow at key widths (index) ---
 await navigate('/');
 for (const w of [320, 375, 768, 1024, 1280]) {
