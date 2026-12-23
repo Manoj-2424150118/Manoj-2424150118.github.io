@@ -12,6 +12,6 @@
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "html-validate": "^11.28.0"
+    "html-validate": "^11.29.0"
   }
 }
